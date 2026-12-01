@@ -5,6 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { toast } from 'sonner'
 import { auth } from '@/lib/firebase'
 import { useAuthStore } from '@/app/store/useAuthStore'
+import { signOutIfWithdrawn } from '@/lib/auth/blockWithdrawnAccount'
 import {
   completeGoogleRedirect,
   describeSocialSignInError,
@@ -19,11 +20,31 @@ export default function AuthProvider({
   const { setUser, setLoading } = useAuthStore()
 
   useEffect(() => {
+    let request = 0
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user)
-      setLoading(false)
+      const current = ++request
+      if (!user) {
+        setUser(null)
+        setLoading(false)
+        return
+      }
+
+      void signOutIfWithdrawn(user)
+        .then((blocked) => {
+          if (current !== request) return
+          setUser(blocked ? null : user)
+          setLoading(false)
+        })
+        .catch(() => {
+          if (current !== request) return
+          setUser(user)
+          setLoading(false)
+        })
     })
-    return () => unsubscribe()
+    return () => {
+      request += 1
+      unsubscribe()
+    }
   }, [setUser, setLoading])
 
   // 구글 redirect 폴백으로 돌아온 경우 결과 처리 (로그인 화면은 이미 사라졌을 수 있어 여기서 처리)

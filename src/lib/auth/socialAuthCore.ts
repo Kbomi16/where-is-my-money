@@ -104,6 +104,8 @@ export function mapSocialAuthError(
       }
     case 'auth/user-disabled':
       return { kind: 'error', message: '관리자에 의해 사용이 중지된 계정입니다.' }
+    case 'auth/account-withdrawn':
+      return { kind: 'cancelled', message: null }
     case 'auth/invalid-custom-token':
     case 'auth/custom-token-mismatch':
       return {
