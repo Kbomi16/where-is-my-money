@@ -52,6 +52,33 @@
 
 ## 🆕 변경 이력
 
+### 2026-12-02 — 탈퇴해도 내역은 남기기 ([#8](https://github.com/Kbomi16/where-is-my-money/pull/8))
+
+- 탈퇴한 계정은 이메일, 구글, 카카오 로그인과 리마인드 알림 차단
+- 모달을 열거나 페이지를 옮길 때 화면이 옆으로 밀리지 않게 수정
+- 푸터에 링크트리 링크 추가
+
+### 2026-11-21 — 푸시 알림 오류 수정 ([#7](https://github.com/Kbomi16/where-is-my-money/pull/7))
+
+- 푸시 API가 서버에서 실패하던 문제 수정
+
+### 2026-11-17 — 기록 리마인더 알림 ([#6](https://github.com/Kbomi16/where-is-my-money/pull/6))
+
+- 기록을 잊지 않도록 웹 푸시 리마인더 추가
+
+### 2026-11-14 — 소셜 로그인 ([#5](https://github.com/Kbomi16/where-is-my-money/pull/5))
+
+- 구글, 카카오 로그인 추가
+
+### 2026-11-11 — 카테고리 켜고 끄기 ([#4](https://github.com/Kbomi16/where-is-my-money/pull/4))
+
+- 카테고리별로 켜고 끄기
+- 목표가 비어 있을 때 안내 카드 표시
+
+### 2026-11-09 — 이번 달 목표 ([#3](https://github.com/Kbomi16/where-is-my-money/pull/3))
+
+- 이번 달 목표와 내역 추가 칸 추가
+
 ### 2026-11-05 — 마이페이지를 허브로 나눔 ([#2](https://github.com/Kbomi16/where-is-my-money/pull/2))
 
 - 프로필, 예산·한도, 카테고리, 반복 지출, 알림·테마, 공지·도움말을 각각 상세 화면으로 분리
