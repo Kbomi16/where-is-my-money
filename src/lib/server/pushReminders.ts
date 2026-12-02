@@ -7,6 +7,7 @@ import {
   resolveReminderSlot,
   type ReminderSlotId,
 } from '@/lib/push/reminderCore'
+import { isWithdrawnAccount } from '@/lib/auth/accountStatus'
 import { getAdminFirestore } from './firebaseAdmin'
 import { sendToTokens } from './pushTokens'
 
@@ -105,6 +106,8 @@ export async function runReminders(options: RunRemindersOptions = {}) {
   const users: UserResult[] = []
   let recordedCount = 0
   for (const [uid, tokens] of tokensByUid) {
+    const profile = await getAdminFirestore().collection('users').doc(uid).get()
+    if (isWithdrawnAccount(profile.data())) continue
     if (recorded.uids.has(uid)) {
       recordedCount += 1
       continue

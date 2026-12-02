@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebase'
 import { signInWithEmailAndPassword } from 'firebase/auth'
+import { signOutIfWithdrawn } from '@/lib/auth/blockWithdrawnAccount'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -87,6 +88,8 @@ export default function LoginPage() {
         nextEmail,
         nextPassword,
       )
+      if (await signOutIfWithdrawn(credential.user)) return
+
       const link = await linkPendingCredential(credential.user)
       if (link.status === 'linked') {
         toast.success(`${link.providerLabel} 계정이 연결됐어요!`, {

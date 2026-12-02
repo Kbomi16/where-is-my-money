@@ -26,6 +26,10 @@ import {
   shouldFallbackToRedirect,
   type PendingLink,
 } from '@/lib/auth/socialAuthCore'
+import {
+  signOutIfWithdrawn,
+  withdrawnAccountError,
+} from '@/lib/auth/blockWithdrawnAccount'
 
 const PENDING_LINK_KEY = 'wimm:pending-social-link'
 export const PENDING_LINK_EVENT = 'wimm:pending-social-link-changed'
@@ -224,6 +228,8 @@ export async function finishSocialSignIn(
   },
 ) {
   const user = credential.user
+  if (await signOutIfWithdrawn(user)) throw withdrawnAccountError()
+
   const isNewUser = getAdditionalUserInfo(credential)?.isNewUser ?? false
   const nickname = pickNickname(
     [user.displayName, options.nickname, user.email, options.email],
