@@ -32,7 +32,7 @@ export function SummaryCards({
         {loading ? (
           <Skeleton className="mt-2 h-5 w-20 md:h-6" />
         ) : (
-          <p className="text-income mt-1 text-[15px] font-extrabold tracking-tight md:text-xl">
+          <p className="text-accent mt-1 text-[15px] font-extrabold tracking-tight md:text-xl">
             + {income.toLocaleString()}
           </p>
         )}
@@ -58,7 +58,7 @@ export function SummaryCards({
               className={cn(
                 'font-bold',
                 expenseComparison.trend === 'down'
-                  ? 'text-income'
+                  ? 'text-accent'
                   : 'text-expense',
               )}
             >

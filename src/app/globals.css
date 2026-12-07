@@ -56,9 +56,9 @@
 :root {
   --background: #f8f9fa;
   --foreground: #2c3e50;
-  --income: #27ae60;
-  --expense: #e74c3c;
   --accent: #1677ff;
+  --income: var(--accent);
+  --expense: #e74c3c;
   --card: #ffffff;
   --muted: #95a5a6;
   --border: #e5e7eb;
@@ -69,9 +69,9 @@
   :root {
     --background: #121212;
     --foreground: #ededed;
-    --income: #4ade80;
-    --expense: #fb7185;
     --accent: #1677ff;
+    --income: var(--accent);
+    --expense: #fb7185;
     --card: #1e1e1e;
     --muted: #a1a1aa;
     --border: #3f3f46;
@@ -186,8 +186,8 @@ html body[data-scroll-locked] {
   gap: 10px;
 }
 
-.notice-content .notice-steps:not(:has(> li > span)) > li::before,
-.notice-content .notice-steps > li > span:first-child {
+.notice-content .notice-steps > li:not(:has(> span.notice-index))::before,
+.notice-content .notice-steps > li > span.notice-index {
   display: grid;
   place-items: center;
   width: 22px;
@@ -201,18 +201,18 @@ html body[data-scroll-locked] {
   line-height: 1;
 }
 
-.notice-content .notice-steps:not(:has(> li > span)) > li::before {
+.notice-content .notice-steps > li:not(:has(> span.notice-index))::before {
   counter-increment: notice;
   content: counter(notice);
 }
 
-.notice-content .notice-steps > li:nth-child(2)::before,
-.notice-content .notice-steps > li:nth-child(2) > span:first-child {
+.notice-content .notice-steps > li:nth-child(2):not(:has(> span.notice-index))::before,
+.notice-content .notice-steps > li:nth-child(2) > span.notice-index {
   background: color-mix(in srgb, var(--accent) 70%, white);
 }
 
-.notice-content .notice-steps > li:nth-child(n + 3)::before,
-.notice-content .notice-steps > li:nth-child(n + 3) > span:first-child {
+.notice-content .notice-steps > li:nth-child(n + 3):not(:has(> span.notice-index))::before,
+.notice-content .notice-steps > li:nth-child(n + 3) > span.notice-index {
   background: color-mix(in srgb, var(--accent) 45%, white);
 }
 

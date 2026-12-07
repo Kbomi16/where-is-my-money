@@ -17,7 +17,7 @@ const buttonVariants = cva(
           'bg-expense text-white shadow-[0_4px_14px_0_rgba(231,76,60,0.39)] hover:bg-expense/90',
         // 수입용 (새로 추가)
         income:
-          'bg-income text-white shadow-[0_4px_14px_0_rgba(39,174,96,0.39)] hover:bg-income/90',
+          'bg-income text-white shadow-[0_4px_14px_0_rgba(22,119,255,0.39)] hover:bg-income/90',
         // 테두리 버전: 더 깔끔하고 얇게
         outline:
           'border border-border bg-background hover:bg-accent/5 hover:text-accent hover:border-accent/30',

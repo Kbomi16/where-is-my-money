@@ -26,6 +26,60 @@ import {
 } from '../_lib/budgetGoal'
 import { daysUntilMonthEndLabel, formatMonthLabel } from '../_lib/myFormat'
 
+type SpendBarTone = 'muted' | 'accent' | 'expense'
+
+const spendBarFill = {
+  muted: 'bg-muted',
+  accent: 'bg-accent',
+  expense: 'bg-expense',
+} as const
+
+const spendNoteColor = {
+  muted: 'text-muted',
+  accent: 'text-accent',
+  expense: 'text-expense',
+} as const
+
+function SpendCompareRow({
+  label,
+  amount,
+  width,
+  barTone,
+  note,
+  noteTone,
+}: {
+  label: string
+  amount: number
+  width: number
+  barTone: SpendBarTone
+  note: string
+  noteTone: SpendBarTone
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[12px] font-bold">{label}</p>
+        <p className="text-[15px] font-extrabold tracking-tight">
+          {amount.toLocaleString()}원
+        </p>
+      </div>
+      <div
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#eef2f6] dark:bg-white/10"
+        role="img"
+        aria-label={`${label} ${amount.toLocaleString()}원`}
+      >
+        <div
+          className={`h-full rounded-full ${spendBarFill[barTone]}`}
+          style={{ width: `${width}%` }}
+        />
+      </div>
+      <p className={`mt-1.5 text-[11px] font-bold ${spendNoteColor[noteTone]}`}>
+        {note}
+      </p>
+    </div>
+  )
+}
+
 // TODO: 월 예산·카테고리 한도 저장 모델이 없습니다.
 // 사용액만 이번 달 거래(통계 제외 제외)로 계산하고, 한도 수정은 저장하지 않습니다.
 // 한도가 생기면 사용률 막대와 80% 초과 경고를 여기서 계산하면 됩니다.
@@ -77,6 +131,13 @@ export default function BudgetPage() {
     previousSpent,
     currentSpent: total,
   })
+  const spendScale = Math.max(previousSpent, total, 1)
+  const previousBarWidth =
+    previousSpent <= 0 ? 0 : Math.max((previousSpent / spendScale) * 100, 8)
+  const currentBarWidth =
+    total <= 0 ? 0 : Math.max((total / spendScale) * 100, 8)
+  const spentMore = (comparison?.spentDelta ?? 0) > 0
+  const spentSame = comparison?.spentDelta === 0
   const sourceKey = `${budget.monthKey}:${budget.savedAmount ?? 'none'}:${budget.previousAmount ?? 'none'}`
 
   if (!budget.loading && form.sourceKey !== sourceKey) {
@@ -146,7 +207,7 @@ export default function BudgetPage() {
               <Skeleton className="mt-1.5 h-5 w-16" />
             ) : (
               <p
-                className={`mt-0.5 text-[15px] font-extrabold tracking-tight ${usage.overAmount > 0 ? 'text-expense' : 'text-income'}`}
+                className={`mt-0.5 text-[15px] font-extrabold tracking-tight ${usage.overAmount > 0 ? 'text-expense' : 'text-foreground'}`}
               >
                 {usage.hasGoal
                   ? usage.overAmount > 0
@@ -213,23 +274,35 @@ export default function BudgetPage() {
           <p className="text-muted mt-1 text-[11px] font-medium">
             지난달은 한 달이 끝난 금액이고, 이번 달은 아직 진행 중이에요.
           </p>
-          <p className="mt-3 text-[13px] font-bold">
-            지난달 목표 {budget.previousAmount?.toLocaleString()}원 · 지출{' '}
-            {previousSpent.toLocaleString()}원 ·{' '}
-            {comparison.achieved
-              ? '목표 안에 들었어요'
-              : `${comparison.overAmount.toLocaleString()}원 초과했어요`}
-          </p>
-          <p className="text-muted mt-1 text-[12px] font-medium">
-            이번 달 {total.toLocaleString()}원 · 지난달{' '}
-            {previousSpent.toLocaleString()}원 ·{' '}
-            {comparison.spentDelta === 0
-              ? '지난달과 같은 금액이에요'
-              : comparison.spentDelta > 0
-                ? `지난달보다 ${comparison.spentDelta.toLocaleString()}원 더 썼어요`
-                : `지난달보다 ${Math.abs(comparison.spentDelta).toLocaleString()}원 덜 썼어요`}
-          </p>
-          <p className="text-muted mt-1 text-[11px] font-medium">
+          <div className="mt-3.5 flex flex-col gap-3.5">
+            <SpendCompareRow
+              label="지난달"
+              amount={previousSpent}
+              width={previousBarWidth}
+              barTone="muted"
+              note={
+                comparison.achieved
+                  ? `목표 ${budget.previousAmount?.toLocaleString()}원 안에 들었어요`
+                  : `목표 ${budget.previousAmount?.toLocaleString()}원보다 ${comparison.overAmount.toLocaleString()}원 초과`
+              }
+              noteTone={comparison.achieved ? 'accent' : 'expense'}
+            />
+            <SpendCompareRow
+              label="이번 달"
+              amount={total}
+              width={currentBarWidth}
+              barTone={spentSame ? 'muted' : spentMore ? 'expense' : 'accent'}
+              note={
+                spentSame
+                  ? '지난달과 같은 금액이에요'
+                  : spentMore
+                    ? `지난달보다 ${comparison.spentDelta.toLocaleString()}원 더 썼어요`
+                    : `지난달보다 ${Math.abs(comparison.spentDelta).toLocaleString()}원 덜 썼어요`
+              }
+              noteTone={spentSame ? 'muted' : spentMore ? 'expense' : 'accent'}
+            />
+          </div>
+          <p className="text-muted mt-3 text-[11px] font-medium">
             {comparison.ratio == null
               ? '지난달에는 지출이 없어서 비교가 어려워요.'
               : `이번 달 지출은 지난달의 ${formatUsagePercent(comparison.ratio * 100)}예요.`}

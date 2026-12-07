@@ -77,7 +77,7 @@ export default function MonthlyCompareSection({
         <p
           className={cn(
             'mt-1 text-sm font-medium',
-            insight.trend === 'down' && 'text-income',
+            insight.trend === 'down' && 'text-accent',
             insight.trend === 'up' && 'text-expense',
             (insight.trend === 'same' || insight.trend === 'empty') &&
               'text-muted',

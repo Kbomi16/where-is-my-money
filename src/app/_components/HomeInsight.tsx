@@ -160,9 +160,9 @@ export function HomeInsight({
             className={cn(
               'mt-4 rounded-2xl border px-3.5 py-3 text-sm leading-relaxed font-medium',
               comparison.trend === 'down'
-                ? 'border-income/25 bg-income/10'
+                ? 'border-accent/20 bg-accent/10'
                 : comparison.trend === 'up'
-                  ? 'border-accent/20 bg-accent/10'
+                  ? 'border-expense/25 bg-expense/10'
                   : 'border-border bg-background',
             )}
           >
@@ -171,7 +171,7 @@ export function HomeInsight({
               <strong
                 className={cn(
                   'font-bold',
-                  comparison.trend === 'down' ? 'text-income' : 'text-accent',
+                  comparison.trend === 'down' ? 'text-accent' : 'text-expense',
                 )}
               >
                 {comparison.highlight}

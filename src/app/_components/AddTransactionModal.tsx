@@ -113,6 +113,7 @@ export function AddTransactionModal({
   defaultType = 'expense',
 }: AddTransactionModalProps) {
   const [loading, setLoading] = useState(false)
+  const [datePopoverOpen, setDatePopoverOpen] = useState(false)
 
   const [formData, setFormData] = useState<FormData>({
     type: 'expense',
@@ -133,7 +134,10 @@ export function AddTransactionModal({
   const categories = useCategoryPreference(user?.uid)
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      setDatePopoverOpen(false)
+      return
+    }
 
     const applyForm = async () => {
       if (!editingItem) {
@@ -198,6 +202,12 @@ export function AddTransactionModal({
       }),
       ...(field === 'method' && value !== 'credit' && { installmentMonths: 1 }),
     }))
+  }
+
+  const handleSelectDate = (date: Date | undefined) => {
+    if (!date) return
+    handleFieldChange('date', date)
+    setDatePopoverOpen(false)
   }
 
   const handleToggleRecurring = () => {
@@ -493,7 +503,7 @@ export function AddTransactionModal({
                 <Label className="ml-1 flex items-center gap-1.5 text-xs font-black tracking-wider text-slate-400 uppercase md:text-sm">
                   <CalendarIcon size={12} /> 날짜
                 </Label>
-                <Popover>
+                <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
@@ -509,7 +519,7 @@ export function AddTransactionModal({
                     <Calendar
                       mode="single"
                       selected={formData.date}
-                      onSelect={(d) => d && handleFieldChange('date', d)}
+                      onSelect={handleSelectDate}
                       locale={ko}
                     />
                   </PopoverContent>

@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { format, parseISO } from 'date-fns'
+import { ko } from 'date-fns/locale'
 import { MessageSquare, Pencil, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getCategoryIconSrc } from '../constants/categoryIcons'
@@ -54,6 +56,12 @@ const methodColors: Record<
     logo: '/imgs/payments/toss-pay.png',
   },
   etc: { label: '기타', bg: 'bg-slate-50', text: 'text-slate-500' },
+}
+
+const formatTransactionDate = (date: string) => {
+  const parsed = parseISO(date)
+  if (Number.isNaN(parsed.getTime())) return date
+  return format(parsed, 'M월 d일', { locale: ko })
 }
 
 export function TransactionList({
@@ -144,7 +152,10 @@ export function TransactionList({
                       {item.title}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-slate-400 tabular-nums">
+                      {formatTransactionDate(item.date)}
+                    </span>
                     <span className="rounded-full bg-slate-50 px-1.5 py-0.5 text-[9px] font-bold text-slate-400 dark:bg-slate-800">
                       {item.category}
                     </span>

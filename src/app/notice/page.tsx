@@ -46,6 +46,10 @@ const formatNoticeContent = (html: string) =>
       }
       return ''
     })
+    .replace(
+      /<li(\s[^>]*)?>\s*<span(\s[^>]*)?>\s*(\d{1,2})\s*<\/span>/gi,
+      '<li$1><span class="notice-index"$2>$3</span>',
+    )
     .replace(/>\s{2,}/g, '>')
     .replace(/[ \t]{2,}/g, ' ')
 
