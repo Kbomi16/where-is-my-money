@@ -1,6 +1,7 @@
 import { addDoc, collection, serverTimestamp, type Firestore } from 'firebase/firestore'
-import { addMonths, differenceInMonths, endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
+import { differenceInMonths, endOfMonth, format, parseISO, startOfMonth } from 'date-fns'
 import { Transaction } from '../type/transaction.type'
+import { occurrenceDate } from './recurringDay'
 
 export async function syncRecurringTransactions({
   currentDate,
@@ -45,8 +46,18 @@ export async function syncRecurringTransactions({
 
     if (alreadyExists) continue
 
-    const generatedDate = format(addMonths(baseDate, monthDiff), 'yyyy-MM-dd')
-    const { id, createdAt, updatedAt, ...rest } = template
+    const generatedDate = occurrenceDate(
+      template.date,
+      targetMonthStart,
+      template.recurringDay,
+    )
+    const {
+      id: _id,
+      createdAt: _createdAt,
+      updatedAt: _updatedAt,
+      recurringDay: _recurringDay,
+      ...rest
+    } = template
 
     await addDoc(collection(firestoreDb, 'transactions'), {
       ...rest,
