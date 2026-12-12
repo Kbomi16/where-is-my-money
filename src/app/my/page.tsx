@@ -218,7 +218,7 @@ export default function MyPage() {
           href="/my/recurring"
           icon={Repeat}
           tone="violet"
-          title="반복 지출"
+          title="고정 수입, 지출"
           description={
             loading ? (
               <Skeleton className="h-3 w-24" />
@@ -307,10 +307,10 @@ export default function MyPage() {
               className="mx-auto size-28 object-contain"
             />
             <AlertDialogTitle className="text-base">
-              정말 탈퇴할 거예요?
+              정말 탈퇴할까요?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm">
-              탈퇴하면 이 계정으로는 다시 로그인할 수 없어요. 기록과 목표는 지우지 않고 남겨 둬요.
+              탈퇴하면 이 계정으로는 다시 로그인할 수 없어요.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 flex-row gap-2">
@@ -344,7 +344,7 @@ export default function MyPage() {
               마지막으로 확인할게요
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm">
-              로그인만 막아요. 내역은 이 계정에 그대로 남아요.
+              탈퇴 후에는 이 계정으로 다시 로그인할 수 없어요.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4 flex-row gap-2">

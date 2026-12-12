@@ -80,7 +80,7 @@ curl -i localhost:3000/api/cron/reminder   # CRON_SECRET 헤더 없으면 401
 - 시간·문구는 `src/lib/push/reminderCore.ts`의 `REMINDER_SLOTS`, `REMINDER_COPY` 한 곳에서 고칩니다 (시간을 바꾸면 `vercel.json`의 UTC도 같이).
 - 알림을 누르면 홈(`/`)이 열립니다 (오른쪽 아래 + 버튼으로 바로 기록).
 - **Vercel Cron 제약** (https://vercel.com/docs/cron-jobs/usage-and-pricing): Hobby는 크론마다 하루 1번만, 실행 시각은 정시~59분 사이(±59분). 그래서 하루 1번짜리 크론 3개로 나눴고, 서버는 「시작 시각 <= 지금」인 가장 최근 슬롯을 고릅니다(13:59에 불려도 lunch). 슬롯 시작 3시간 넘게 지나 불리면 `outside_slot`으로 건너뜁니다(`?slot=` 지정 시 제외).
-- **대상**: `collectionGroup('fcmTokens')`(필터 없음 → 색인 불필요)로 알림 켠 사용자 → `transactions`를 `createdAt` 단일 필드 범위로 한 번 조회해 구간 안에 기록한 uid를 제외. 앱이 자동 생성한 반복 지출 회차(`recurringParentId` 있음)는 기록으로 치지 않습니다. 복합 색인 필요 없음.
+- **대상**: `collectionGroup('fcmTokens')`(필터 없음 → 색인 불필요)로 알림 켠 사용자 → `transactions`를 `createdAt` 단일 필드 범위로 한 번 조회해 구간 안에 기록한 uid를 제외. 앱이 자동 생성한 고정 수입, 지출 회차(`recurringParentId` 있음)는 기록으로 치지 않습니다. 복합 색인 필요 없음.
 - **중복 방지**: `users/{uid}/pushState/reminder.lastSlotKey`(예: `2026-11-16:lunch`)를 트랜잭션으로 선점한 뒤 발송 → 크론이 두 번 불려도 슬롯당 1번. Admin SDK 전용이라 Firestore 규칙 변경 없음.
 - 발송은 data 전용 `sendEachForMulticast`, 무효 토큰은 삭제, TTL 4시간.
 

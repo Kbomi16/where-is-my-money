@@ -23,8 +23,8 @@ export default function RecurringPage() {
   return (
     <MyShell>
       <MyDetailHeader
-        title="반복 지출"
-        description="매달 빠지지 않고 나가는 돈이에요"
+        title="고정 수입, 지출"
+        description="매달 자동으로 등록되는 수입과 지출이에요"
       />
       <RecurringExpensesSection
         recurringExpenses={recurringExpenses}

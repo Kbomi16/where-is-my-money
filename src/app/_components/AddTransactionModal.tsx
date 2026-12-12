@@ -24,6 +24,7 @@ import {
   getDoc,
   updateDoc,
   writeBatch,
+  deleteField,
 } from 'firebase/firestore'
 
 import {
@@ -61,6 +62,11 @@ import {
   INSTALLMENT_MONTH_OPTIONS,
   splitInstallmentAmount,
 } from '../utils/installment'
+import {
+  dateKeepingMonth,
+  recurringDayFromTemplate,
+  type RecurringDay,
+} from '../utils/recurringDay'
 
 type FormData = {
   type: 'income' | 'expense' | null
@@ -83,6 +89,7 @@ type FormData = {
   installmentMonths?: number
   isExclude?: boolean
   recurringEnabled?: boolean
+  recurringDay?: RecurringDay
   recurringEndType?: 'none' | 'months'
   recurringMonths?: number
 }
@@ -184,6 +191,10 @@ export function AddTransactionModal({
         isExclude: editingItem.isExclude || false,
         recurringEnabled:
           editingItem.recurringEnabled || !!editingItem.recurringParentId,
+        recurringDay:
+          editingItem.recurringEnabled && !editingItem.recurringParentId
+            ? recurringDayFromTemplate(editingItem)
+            : undefined,
         recurringEndType,
         recurringMonths,
       })
@@ -220,6 +231,9 @@ export function AddTransactionModal({
 
     handleFieldChange('recurringEnabled', !formData.recurringEnabled)
   }
+
+  const isRecurringOriginal =
+    !!editingItem?.recurringEnabled && !editingItem.recurringParentId
 
   const isCreditInstallment =
     formData.type === 'expense' &&
@@ -316,6 +330,10 @@ export function AddTransactionModal({
       if (editingItem) {
         const isGeneratedRecurring = !!editingItem.recurringParentId
         const docRef = doc(db, 'transactions', editingItem.id)
+        const savedDate =
+          isRecurringOriginal && formData.recurringDay
+            ? dateKeepingMonth(parseISO(editingItem.date), formData.recurringDay)
+            : formData.date
         const recurringSchedule = {
           recurringEndType: formData.recurringEnabled
             ? formData.recurringEndType || 'none'
@@ -329,7 +347,15 @@ export function AddTransactionModal({
         await updateDoc(docRef, {
           ...basePayload,
           amount: totalAmount,
-          date: format(formData.date, 'yyyy-MM-dd'),
+          date: format(savedDate, 'yyyy-MM-dd'),
+          ...(isRecurringOriginal
+            ? {
+                recurringDay:
+                  formData.recurringEnabled && formData.recurringDay
+                    ? formData.recurringDay
+                    : deleteField(),
+              }
+            : {}),
           ...(isGeneratedRecurring
             ? {
                 recurringEnabled: false,
@@ -501,29 +527,66 @@ export function AddTransactionModal({
               </div>
               <div className="space-y-2">
                 <Label className="ml-1 flex items-center gap-1.5 text-xs font-black tracking-wider text-slate-400 uppercase md:text-sm">
-                  <CalendarIcon size={12} /> 날짜
+                  <CalendarIcon size={12} />{' '}
+                  {isRecurringOriginal ? '반복 일자' : '날짜'}
                 </Label>
-                <Popover open={datePopoverOpen} onOpenChange={setDatePopoverOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="h-12 w-full justify-start rounded-2xl border border-slate-100 bg-slate-50/50 px-4 font-bold dark:border-slate-800 dark:bg-slate-900"
-                    >
-                      {format(formData.date, 'MM/dd (eee)', { locale: ko })}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    className="z-110 w-auto rounded-3xl border border-slate-100 bg-white p-0 dark:border-slate-800 dark:bg-slate-900"
-                    align="center"
+                {isRecurringOriginal ? (
+                  <Select
+                    value={
+                      formData.recurringDay === 'last'
+                        ? 'last'
+                        : String(formData.recurringDay ?? 1)
+                    }
+                    onValueChange={(value) =>
+                      handleFieldChange(
+                        'recurringDay',
+                        value === 'last' ? 'last' : Number(value),
+                      )
+                    }
                   >
-                    <Calendar
-                      mode="single"
-                      selected={formData.date}
-                      onSelect={handleSelectDate}
-                      locale={ko}
-                    />
-                  </PopoverContent>
-                </Popover>
+                    <SelectTrigger className="h-12 w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 font-bold dark:border-slate-800 dark:bg-slate-900">
+                      <SelectValue placeholder="반복 일자" />
+                    </SelectTrigger>
+                    <SelectContent
+                      position="popper"
+                      className="z-110 rounded-2xl border border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      {Array.from({ length: 31 }, (_, index) => index + 1).map(
+                        (day) => (
+                          <SelectItem key={day} value={String(day)}>
+                            {day}일
+                          </SelectItem>
+                        ),
+                      )}
+                      <SelectItem value="last">말일</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Popover
+                    open={datePopoverOpen}
+                    onOpenChange={setDatePopoverOpen}
+                  >
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="h-12 w-full justify-start rounded-2xl border border-slate-100 bg-slate-50/50 px-4 font-bold dark:border-slate-800 dark:bg-slate-900"
+                      >
+                        {format(formData.date, 'MM/dd (eee)', { locale: ko })}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      className="z-110 w-auto rounded-3xl border border-slate-100 bg-white p-0 dark:border-slate-800 dark:bg-slate-900"
+                      align="center"
+                    >
+                      <Calendar
+                        mode="single"
+                        selected={formData.date}
+                        onSelect={handleSelectDate}
+                        locale={ko}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                )}
               </div>
             </div>
 

@@ -54,7 +54,7 @@ async function loadTokensByUid() {
 /**
  * 구간 안에 직접 기록한 사용자 uid.
  * createdAt 단일 필드 범위 조회 한 번으로 끝낸다 (userId+createdAt 복합 색인 불필요).
- * 앱이 자동으로 만든 반복 지출 회차(recurringParentId 있음)는 「직접 기록」으로 치지 않는다.
+ * 앱이 자동으로 만든 고정 수입, 지출 회차(recurringParentId 있음)는 「직접 기록」으로 치지 않는다.
  */
 async function loadRecordedUids(fromMs: number, toMs: number) {
   const snap = await getAdminFirestore()

@@ -16,6 +16,7 @@ import { AddTransactionModal } from '@/app/_components/AddTransactionModal'
 import { RecurringListSkeleton } from '@/components/common/ContentSkeleton'
 import { db } from '@/lib/firebase'
 import { Transaction } from '@/app/type/transaction.type'
+import { recurringDayLabel } from '@/app/utils/recurringDay'
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { toast } from 'sonner'
 
@@ -62,7 +63,7 @@ export default function RecurringExpensesSection({
             매달 반복되는 내역
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            매달 자동으로 빠지는 지출이에요.
+            매달 자동으로 등록되는 수입과 지출이에요.
           </p>
         </div>
         <div className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
@@ -75,7 +76,7 @@ export default function RecurringExpensesSection({
           <RecurringListSkeleton />
         ) : recurringExpenses.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-4 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-950/40">
-            아직 매달 반복되는 지출이 없어요.
+            아직 매달 반복되는 내역이 없어요.
           </div>
         ) : (
           recurringExpenses.map((item) => (
@@ -105,7 +106,7 @@ export default function RecurringExpensesSection({
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                   <span className="rounded-full bg-white px-2.5 py-1 dark:bg-slate-800">
-                    매월
+                    {recurringDayLabel(item.recurringDay, item.date)}
                   </span>
                   <span className="rounded-full bg-white px-2.5 py-1 dark:bg-slate-800">
                     {item.recurringEndType === 'months'

@@ -19,6 +19,7 @@ export type Transaction = {
   memo?: string // 메모 (선택 사항)
   isExclude?: boolean // 통계 제외 여부 (기본값: false)
   recurringEnabled?: boolean // 매달 반복 여부
+  recurringDay?: number | 'last' // 반복 일자. 1~31 또는 말일. 없으면 date의 일자
   recurringEndType?: 'none' | 'months' // 반복 종료 방식
   recurringMonths?: number // 반복 종료 개월 수
   recurringParentId?: string // 반복 생성된 자식 항목의 부모 ID
