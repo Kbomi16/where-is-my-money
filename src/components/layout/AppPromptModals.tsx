@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import { Bell, Share, Smartphone } from 'lucide-react'
 import { toast } from 'sonner'
@@ -10,6 +10,7 @@ import {
   NOTIFICATION_PROMPT_HIDE_KEY,
   currentYearMonth,
   installGuideKind,
+  isAndroidUserAgent,
   isHiddenForCurrentMonth,
   isMobileUserAgent,
   isStandaloneDisplay,
@@ -19,6 +20,11 @@ import {
   shouldShowNotificationPrompt,
 } from '@/app/_lib/appPrompt'
 import { isIosUserAgent } from '@/lib/push/pushCore'
+import {
+  promptInstall,
+  readInstallPrompt,
+  subscribeInstallPrompt,
+} from '@/lib/pwa/installPrompt'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -27,11 +33,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-
-type BeforeInstallPromptEvent = Event & {
-  prompt: () => Promise<void>
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
 
 function readStandalone() {
   const nav = window.navigator as Navigator & { standalone?: boolean }
@@ -66,36 +67,32 @@ export default function AppPromptModals() {
   const pathname = usePathname()
   const [installOpen, setInstallOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null)
+  const deferredPrompt = useSyncExternalStore(
+    subscribeInstallPrompt,
+    readInstallPrompt,
+    () => null,
+  )
   const [installBusy, setInstallBusy] = useState(false)
   const [notificationBusy, setNotificationBusy] = useState(false)
   const [permission, setPermission] = useState<string | null>(null)
   const [isIos, setIsIos] = useState(false)
+  const [isAndroid, setIsAndroid] = useState(false)
+  const [promptWaitExpired, setPromptWaitExpired] = useState(false)
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-      // 설치 프롬프트가 없어도 안내 모달은 보여 줄 수 있다
-    })
-  }, [])
-
-  useEffect(() => {
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault()
-      setDeferredPrompt(event as BeforeInstallPromptEvent)
-    }
-    const onInstalled = () => {
-      setDeferredPrompt(null)
-      setInstallOpen(false)
-    }
-    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    const onInstalled = () => setInstallOpen(false)
     window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
+    return () => window.removeEventListener('appinstalled', onInstalled)
   }, [])
+
+  useEffect(() => {
+    if (!installOpen || deferredPrompt) {
+      setPromptWaitExpired(false)
+      return
+    }
+    const timer = window.setTimeout(() => setPromptWaitExpired(true), 4000)
+    return () => window.clearTimeout(timer)
+  }, [installOpen, deferredPrompt])
 
   useEffect(() => {
     if (!user) {
@@ -110,6 +107,7 @@ export default function AppPromptModals() {
     const mobile = isMobileUserAgent(nav.userAgent, nav.maxTouchPoints)
     const ios = isIosUserAgent(nav.userAgent, nav.maxTouchPoints)
     setIsIos(ios)
+    setIsAndroid(isAndroidUserAgent(nav.userAgent))
 
     const showInstall = shouldShowInstallPrompt({
       loggedIn: true,
@@ -186,10 +184,8 @@ export default function AppPromptModals() {
     if (!deferredPrompt || installBusy) return
     setInstallBusy(true)
     try {
-      await deferredPrompt.prompt()
-      const choice = await deferredPrompt.userChoice
-      setDeferredPrompt(null)
-      if (choice.outcome === 'accepted') setInstallOpen(false)
+      const outcome = await promptInstall()
+      if (outcome === 'accepted') setInstallOpen(false)
     } catch {
       toast.error('설치 창을 열지 못했어요.')
     } finally {
@@ -220,7 +216,9 @@ export default function AppPromptModals() {
 
   const guide = installGuideKind({
     isIos,
+    isAndroid,
     hasDeferredPrompt: !!deferredPrompt,
+    promptWaitExpired,
   })
   const notificationMode = notificationPromptMode(permission)
 
@@ -245,11 +243,11 @@ export default function AppPromptModals() {
             </DialogDescription>
           </DialogHeader>
 
-          {guide === 'native' ? (
+          {guide === 'native' || guide === 'pending' ? (
             <Button
               type="button"
               className="h-12 w-full rounded-2xl text-sm font-black"
-              disabled={installBusy}
+              disabled={installBusy || guide === 'pending'}
               onClick={handleInstall}
             >
               설치하기

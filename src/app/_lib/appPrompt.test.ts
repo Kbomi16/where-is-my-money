@@ -108,17 +108,41 @@ describe('설치 유도 모달 조건', () => {
     )
   })
 
-  it('설치 안내는 네이티브 프롬프트, iOS, 그 외로 나눈다', () => {
+  it('설치 안내는 네이티브 프롬프트, iOS, 안드로이드 대기로 나눈다', () => {
     assert.equal(
-      installGuideKind({ isIos: false, hasDeferredPrompt: true }),
+      installGuideKind({
+        isIos: false,
+        isAndroid: true,
+        hasDeferredPrompt: true,
+        promptWaitExpired: false,
+      }),
       'native',
     )
     assert.equal(
-      installGuideKind({ isIos: true, hasDeferredPrompt: false }),
+      installGuideKind({
+        isIos: true,
+        isAndroid: false,
+        hasDeferredPrompt: false,
+        promptWaitExpired: true,
+      }),
       'ios',
     )
     assert.equal(
-      installGuideKind({ isIos: false, hasDeferredPrompt: false }),
+      installGuideKind({
+        isIos: false,
+        isAndroid: true,
+        hasDeferredPrompt: false,
+        promptWaitExpired: false,
+      }),
+      'pending',
+    )
+    assert.equal(
+      installGuideKind({
+        isIos: false,
+        isAndroid: true,
+        hasDeferredPrompt: false,
+        promptWaitExpired: true,
+      }),
       'manual',
     )
   })

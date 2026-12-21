@@ -44,12 +44,19 @@ export function shouldShowInstallPrompt(input: {
   )
 }
 
+export function isAndroidUserAgent(userAgent: string) {
+  return /Android/i.test(userAgent)
+}
+
 export function installGuideKind(input: {
   isIos: boolean
+  isAndroid: boolean
   hasDeferredPrompt: boolean
-}): 'native' | 'ios' | 'manual' {
+  promptWaitExpired: boolean
+}): 'native' | 'ios' | 'pending' | 'manual' {
   if (input.hasDeferredPrompt) return 'native'
   if (input.isIos) return 'ios'
+  if (input.isAndroid && !input.promptWaitExpired) return 'pending'
   return 'manual'
 }
 
