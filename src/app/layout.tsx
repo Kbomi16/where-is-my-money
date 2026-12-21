@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer'
 import BottomNav from '@/components/layout/BottomNav'
 import AddTransactionFab from '@/components/layout/AddTransactionFab'
 import PushForegroundListener from '@/components/layout/PushForegroundListener'
+import AppPromptModals from '@/components/layout/AppPromptModals'
 import AuthProvider from '@/components/layout/AuthProvider'
 import AuthGuard from '@/components/layout/AuthGuard'
 import { Toaster } from '@/components/ui/sonner'
@@ -44,6 +45,7 @@ export default function RootLayout({
           <div>
             <AuthGuard>
               <div className="min-h-[calc(100vh-3.5rem)]">{children}</div>
+              <AppPromptModals />
             </AuthGuard>
             <Footer />
           </div>
