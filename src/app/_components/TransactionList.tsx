@@ -113,7 +113,7 @@ export function TransactionList({
         items.map((item) => (
           <div
             key={item.id}
-            className={`{group ${item.isExclude ? 'bg-slate-100 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'} dark:bg-slate-900} relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 transition-all dark:border-slate-800`}
+            className={`{group ${item.isExclude ? 'bg-slate-100 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'} dark:bg-slate-900} relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 transition-all dark:border-slate-800`}
           >
             <div className="flex items-center justify-between p-3 md:p-4">
               <div className="flex items-center gap-3 md:gap-4">
@@ -247,8 +247,8 @@ export function TransactionList({
 
             {/* 메모 */}
             {item.memo && openMemoId === item.id && (
-              <div className="animate-in slide-in-from-top-1 fade-in border-t border-blue-50/50 bg-blue-50/30 px-3 py-2 text-[11px] text-blue-600/80">
-                <p className="leading-snug">
+              <div className="animate-in slide-in-from-top-1 fade-in min-w-0 border-t border-blue-50/50 bg-blue-50/30 px-3 py-2 text-[11px] text-blue-600/80">
+                <p className="min-w-0 leading-snug break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
                   <span className="mr-1.5 font-bold">●</span>
                   {item.memo}
                 </p>

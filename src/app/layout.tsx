@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/layout/Header'
@@ -6,6 +7,8 @@ import Footer from '@/components/layout/Footer'
 import BottomNav from '@/components/layout/BottomNav'
 import AddTransactionFab from '@/components/layout/AddTransactionFab'
 import PushForegroundListener from '@/components/layout/PushForegroundListener'
+import AppPromptModals from '@/components/layout/AppPromptModals'
+import InstallPromptCapture from '@/components/layout/InstallPromptCapture'
 import AuthProvider from '@/components/layout/AuthProvider'
 import AuthGuard from '@/components/layout/AuthGuard'
 import { Toaster } from '@/components/ui/sonner'
@@ -39,11 +42,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <Script src="/pwa-install-capture.js" strategy="beforeInteractive" />
+        <InstallPromptCapture />
         <AuthProvider>
           <Header />
           <div>
             <AuthGuard>
               <div className="min-h-[calc(100vh-3.5rem)]">{children}</div>
+              <AppPromptModals />
             </AuthGuard>
             <Footer />
           </div>

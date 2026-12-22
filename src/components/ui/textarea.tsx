@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const formTextareaClassName =
-  "min-h-24 resize-none rounded-3xl border border-slate-100 bg-slate-50/50 p-4 font-medium shadow-none focus-visible:ring-1 focus-visible:ring-accent md:min-h-40 dark:border-slate-800 dark:bg-slate-900"
+  "min-h-24 max-w-full resize-none rounded-3xl border border-slate-100 bg-slate-50/50 p-4 font-medium break-words whitespace-pre-wrap shadow-none [overflow-wrap:anywhere] focus-visible:ring-1 focus-visible:ring-accent md:min-h-40 dark:border-slate-800 dark:bg-slate-900"
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
